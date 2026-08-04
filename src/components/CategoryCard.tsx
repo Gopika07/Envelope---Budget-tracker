@@ -1,0 +1,195 @@
+import { useState } from 'react';
+import { GripVertical, Trash2, Pencil, Check } from 'lucide-react';
+import type { Category } from '../types';
+import { IconPicker } from './IconPicker';
+import { getIcon } from '../lib/icons';
+import { ICON_ACCENT } from '../lib/colors';
+
+function fmt(n: number) {
+  return Math.round(Math.abs(n)).toLocaleString('en-IN');
+}
+
+interface CategoryCardProps {
+  category: Category;
+  spent: number;
+  onOpen: () => void;
+  onUpdate: (patch: Partial<Pick<Category, 'name' | 'allocated' | 'icon'>>) => void;
+  onDelete: () => void;
+  dragProps: {
+    onDragStart: () => void;
+    onDragOver: (e: React.DragEvent) => void;
+    onDrop: () => void;
+    isDragging: boolean;
+    isDragOver: boolean;
+  };
+}
+
+export function CategoryCard({ category, spent, onOpen, onUpdate, onDelete, dragProps }: CategoryCardProps) {
+  const [showIconPicker, setShowIconPicker] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [dragArmed, setDragArmed] = useState(false);
+  const [nameDraft, setNameDraft] = useState(category.name);
+  const [amountDraft, setAmountDraft] = useState(String(category.allocated));
+
+  const Icon = getIcon(category.icon);
+  const remaining = category.allocated - spent;
+  const pct = category.allocated > 0 ? Math.min(150, (spent / category.allocated) * 100) : 0;
+  const isOver = remaining < 0;
+  const isClose = !isOver && category.allocated > 0 && spent / category.allocated >= 0.75;
+  const barColor = isOver ? 'bg-danger' : isClose ? 'bg-ember-deep' : 'bg-blush';
+  const statusColor = isOver ? 'text-danger' : 'text-ink-soft';
+
+  const commitEdits = () => {
+    const trimmedName = nameDraft.trim();
+    const num = parseFloat(amountDraft);
+    const patch: Partial<Pick<Category, 'name' | 'allocated'>> = {};
+    if (trimmedName && trimmedName !== category.name) patch.name = trimmedName;
+    if (num > 0 && num !== category.allocated) patch.allocated = num;
+    if (Object.keys(patch).length) onUpdate(patch);
+    else {
+      setNameDraft(category.name);
+      setAmountDraft(String(category.allocated));
+    }
+    setEditMode(false);
+    setShowIconPicker(false);
+  };
+
+  return (
+    <div
+      draggable={dragArmed}
+      onDragStart={dragProps.onDragStart}
+      onDragOver={dragProps.onDragOver}
+      onDrop={dragProps.onDrop}
+      onDragEnd={() => setDragArmed(false)}
+      className={`group relative glass rounded-2xl p-5 transition-all hover:shadow-[0_8px_24px_-8px_rgba(25,40,83,0.15)] ${
+        dragProps.isDragging ? 'opacity-40' : ''
+      } ${dragProps.isDragOver ? 'ring-2 ring-ember ring-offset-2 ring-offset-cream' : ''}`}
+    >
+      <div className="flex items-start justify-between mb-4">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <button
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowIconPicker((v) => !v);
+            }}
+            className={`w-8 h-8 flex items-center justify-center rounded-lg shrink-0 transition-all ${
+              editMode ? 'ring-2 ring-ember bg-ember-soft' : 'hover:bg-cream-dim'
+            }`}
+            aria-label="Change icon"
+          >
+            <Icon size={16} strokeWidth={1.75} color={ICON_ACCENT} />
+          </button>
+          {editMode ? (
+            <input
+              autoFocus
+              value={nameDraft}
+              onChange={(e) => setNameDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitEdits();
+                if (e.key === 'Escape') {
+                  setNameDraft(category.name);
+                  setEditMode(false);
+                }
+              }}
+              className="font-medium text-ink bg-cream-dim rounded px-1.5 py-0.5 outline-none border border-ember-deep/50 min-w-0 w-full"
+            />
+          ) : (
+            <h3 className="font-medium text-ink truncate">{category.name}</h3>
+          )}
+        </div>
+
+        <div className="flex items-center gap-0.5 shrink-0">
+          <button
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (editMode) commitEdits();
+              else setEditMode(true);
+            }}
+            className="text-ink-soft/50 hover:text-ink p-1 rounded-md hover:bg-cream-dim transition-all"
+            aria-label={editMode ? 'Save changes' : 'Edit envelope'}
+          >
+            {editMode ? <Check size={14} /> : <Pencil size={13} />}
+          </button>
+          <button
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete();
+            }}
+            className="text-ink-soft/50 hover:text-danger p-1 rounded-md hover:bg-danger-soft transition-all"
+            aria-label="Delete envelope"
+          >
+            <Trash2 size={13} />
+          </button>
+          <span
+            onMouseDown={() => setDragArmed(true)}
+            className="cursor-grab active:cursor-grabbing text-ink-soft/40 hover:text-ink-soft p-1"
+            aria-label="Drag to reorder"
+          >
+            <GripVertical size={15} />
+          </span>
+        </div>
+
+        {showIconPicker && (
+          <div
+            onMouseDown={(e) => e.stopPropagation()}
+            className="absolute left-4 top-11 z-10 bg-paper border border-line rounded-xl shadow-lg p-3 w-64 fade-scale"
+          >
+            <IconPicker
+              value={category.icon}
+              accentColor={ICON_ACCENT}
+              onChange={(icon) => {
+                onUpdate({ icon });
+                setShowIconPicker(false);
+              }}
+            />
+          </div>
+        )}
+      </div>
+
+      <div onClick={!editMode ? onOpen : undefined} className={!editMode ? 'cursor-pointer' : ''}>
+        <div className="flex items-baseline justify-between mb-3">
+          <span className="font-display font-semibold text-3xl text-ink tracking-tight">
+            ₹{fmt(spent)}
+          </span>
+          {editMode ? (
+            <span
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-1 font-mono text-xs text-ink-soft"
+            >
+              of ₹
+              <input
+                inputMode="decimal"
+                value={amountDraft}
+                onChange={(e) => setAmountDraft(e.target.value.replace(/[^0-9.]/g, ''))}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitEdits();
+                  if (e.key === 'Escape') {
+                    setAmountDraft(String(category.allocated));
+                    setEditMode(false);
+                  }
+                }}
+                className="w-16 bg-cream-dim border border-ember-deep/50 rounded px-1 outline-none font-mono text-ink"
+              />
+            </span>
+          ) : (
+            <span className="font-mono text-xs text-ink-soft">of ₹{fmt(category.allocated)}</span>
+          )}
+        </div>
+
+        <div className="h-1.5 w-full bg-cream-dim rounded-full overflow-hidden mb-3">
+          <div
+            className={`h-full rounded-full ${barColor} transition-all duration-500`}
+            style={{ width: `${Math.min(100, pct)}%` }}
+          />
+        </div>
+
+        <p className={`text-xs font-mono ${statusColor}`}>
+          {isOver ? `₹${fmt(remaining)} over` : `₹${fmt(remaining)} left`}
+        </p>
+      </div>
+    </div>
+  );
+}

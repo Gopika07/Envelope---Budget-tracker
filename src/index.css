@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=DM+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", monospace;
+
+  /* Alice Blue as the light surface, Space Cadet as ink/dark, Gargoyle Gas as accent */
+  --color-cream: #EFF8FF;
+  --color-cream-dim: #DCEBF7;
+  --color-paper: #FFFFFF;
+  --color-ink: #192853;
+  --color-ink-soft: #5B6690;
+  --color-line: #CBDDF0;
+
+  --color-ember: #FFE14E;
+  --color-ember-soft: #FFF6C9;
+  --color-ember-deep: #E0B93A;
+
+  --color-blush: #5B7FBF;
+  --color-blush-soft: #E4ECF9;
+
+  --color-moss: #3D8B7D;
+  --color-moss-soft: #DCEEEA;
+
+  --color-danger: #D0483F;
+  --color-danger-soft: #FBE1DE;
+}
+
+html {
+  background: var(--color-cream);
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-cream);
+  background-image:
+    radial-gradient(ellipse 900px 600px at 10% -5%, rgba(25,40,83,0.18), transparent),
+    radial-gradient(ellipse 800px 600px at 100% 15%, rgba(255,225,78,0.20), transparent),
+    radial-gradient(ellipse 700px 500px at 15% 100%, rgba(91,127,191,0.18), transparent),
+    radial-gradient(ellipse 600px 500px at 90% 95%, rgba(61,139,125,0.14), transparent);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(25, 40, 83, 0.14);
+  position: relative;
+}
+
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 40%);
+  pointer-events: none;
+}
+
+::selection {
+  background: var(--color-ember-soft);
+  color: var(--color-ink);
+}
+
+* {
+  scrollbar-color: var(--color-line) transparent;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise {
+  animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeScale {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+.fade-scale {
+  animation: fadeScale 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
