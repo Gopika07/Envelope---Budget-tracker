@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useBudget } from './hooks/useBudget';
 import { Onboarding } from './components/Onboarding';
@@ -20,6 +20,41 @@ export default function App() {
   const [showEditIncome, setShowEditIncome] = useState(false);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const draggedIdRef = useRef<string | null>(null);
+
+  const findCategoryIdAt = (x: number, y: number): string | null => {
+    const el = document.elementFromPoint(x, y);
+    const cardEl = el?.closest('[data-category-id]');
+    return cardEl?.getAttribute('data-category-id') ?? null;
+  };
+
+  const startReorder = (categoryId: string) => (e: React.PointerEvent) => {
+    e.preventDefault();
+    draggedIdRef.current = categoryId;
+    setDraggedId(categoryId);
+    document.body.style.userSelect = 'none';
+
+    const handleMove = (ev: PointerEvent) => {
+      const overId = findCategoryIdAt(ev.clientX, ev.clientY);
+      setDragOverId(overId && overId !== draggedIdRef.current ? overId : null);
+    };
+
+    const handleUp = (ev: PointerEvent) => {
+      const overId = findCategoryIdAt(ev.clientX, ev.clientY);
+      if (draggedIdRef.current && overId && overId !== draggedIdRef.current) {
+        budget.reorderCategories(draggedIdRef.current, overId);
+      }
+      draggedIdRef.current = null;
+      setDraggedId(null);
+      setDragOverId(null);
+      document.body.style.userSelect = '';
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
+  };
 
   if (budget.state.income === 0 && budget.state.categories.length === 0) {
     return <Onboarding onSubmit={budget.setIncome} />;
@@ -70,16 +105,7 @@ export default function App() {
               dragProps={{
                 isDragging: draggedId === c.id,
                 isDragOver: dragOverId === c.id && draggedId !== c.id,
-                onDragStart: () => setDraggedId(c.id),
-                onDragOver: (e) => {
-                  e.preventDefault();
-                  if (dragOverId !== c.id) setDragOverId(c.id);
-                },
-                onDrop: () => {
-                  if (draggedId) budget.reorderCategories(draggedId, c.id);
-                  setDraggedId(null);
-                  setDragOverId(null);
-                },
+                onGripPointerDown: startReorder(c.id),
               }}
             />
           ))}

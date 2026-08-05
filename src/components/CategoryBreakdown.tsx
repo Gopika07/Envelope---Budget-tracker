@@ -114,8 +114,9 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
 
         <div className="flex-1 w-full space-y-2">
           <p className="text-sm text-ink-soft mb-3">
-            <span className="text-ink font-medium inline-flex items-center gap-1">
-              <TopIcon size={14} color={ICON_ACCENT} /> {top.name}
+            <span className="text-ink font-medium">
+              <TopIcon size={14} color={ICON_ACCENT} className="inline-block align-middle mb-0.5 mr-1" />
+              {top.name}
             </span>{' '}
             takes the biggest share of your budget,{' '}
             <span className="font-mono text-ink">{topPct}%</span> of your total allocation.

@@ -19,7 +19,7 @@ export function Header({ selectedMonth, availableMonths, onMonthChange, onOpenSe
   const canGoOlder = idx < availableMonths.length - 1;
 
   return (
-    <header className="flex items-center justify-between mb-10">
+    <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10">
       <div>
         <h1 className="font-display font-semibold text-3xl text-ink tracking-tight">Envelope</h1>
         <p className="text-xs text-ink-soft font-mono tracking-wide mt-0.5">budget, by category</p>
@@ -49,7 +49,7 @@ export function Header({ selectedMonth, availableMonths, onMonthChange, onOpenSe
         </div>
         <button
           onClick={onOpenSettings}
-          className="p-2.5 rounded-full border border-line bg-paper text-ink-soft hover:text-ink hover:bg-cream-dim transition-colors"
+          className="p-2.5 rounded-full border border-line bg-paper text-ink-soft hover:text-ink hover:bg-cream-dim transition-colors shrink-0"
           aria-label="Settings"
         >
           <Settings size={17} strokeWidth={1.75} />
