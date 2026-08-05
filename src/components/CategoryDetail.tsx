@@ -121,17 +121,42 @@ export function CategoryDetail({
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [date, setDate] = useState(todayISO());
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   const num = parseFloat(amount) || 0;
   const remaining = category.allocated - spent;
   const Icon = getIcon(category.icon);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const trimmedNote = note.trim();
+  const matchingTx = trimmedNote
+    ? transactions.find((t) => t.note.trim().toLowerCase() === trimmedNote.toLowerCase())
+    : undefined;
+
+  const suggestions = trimmedNote
+    ? transactions
+        .filter((t) => t.note.trim().toLowerCase().includes(trimmedNote.toLowerCase()))
+        .filter((t) => t.note.trim().toLowerCase() !== trimmedNote.toLowerCase())
+        .slice(0, 4)
+    : [];
+
+  const addAsNew = () => {
     if (num <= 0) return;
     onAddTransaction(num, note, date);
     setAmount('');
     setNote('');
+  };
+
+  const addToExisting = () => {
+    if (num <= 0 || !matchingTx) return;
+    onUpdateTransaction(matchingTx.id, { amount: matchingTx.amount + num, date });
+    setAmount('');
+    setNote('');
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (matchingTx) addToExisting();
+    else addAsNew();
   };
 
   return (
@@ -169,13 +194,45 @@ export function CategoryDetail({
               className="w-full bg-transparent outline-none font-mono text-sm text-ink placeholder:text-ink-soft/40"
             />
           </div>
-          <input
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="What was it for?"
-            className="flex-1 bg-cream border border-line rounded-xl px-3 py-2.5 outline-none focus:border-ember transition-colors text-sm text-ink placeholder:text-ink-soft/40"
-          />
+          <div className="flex-1 relative">
+            <input
+              value={note}
+              onChange={(e) => {
+                setNote(e.target.value);
+                setShowSuggestions(true);
+              }}
+              onFocus={() => setShowSuggestions(true)}
+              onBlur={() => setTimeout(() => setShowSuggestions(false), 120)}
+              placeholder="What was it for?"
+              className="w-full bg-cream border border-line rounded-xl px-3 py-2.5 outline-none focus:border-ember transition-colors text-sm text-ink placeholder:text-ink-soft/40"
+            />
+            {showSuggestions && suggestions.length > 0 && (
+              <div className="absolute left-0 right-0 top-full mt-1 z-20 bg-paper border border-line rounded-xl shadow-lg overflow-hidden fade-scale">
+                {suggestions.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setNote(t.note);
+                      setShowSuggestions(false);
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 text-sm hover:bg-cream-dim transition-colors text-left"
+                  >
+                    <span className="text-ink truncate">{t.note}</span>
+                    <span className="font-mono text-xs text-ink-soft shrink-0 ml-2">₹{fmt(t.amount)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
+        {matchingTx && num > 0 && (
+          <p className="text-xs text-ink-soft mb-2">
+            "{matchingTx.note}" already has a transaction this month (₹{fmt(matchingTx.amount)}).
+          </p>
+        )}
+
         <div className="flex gap-2">
           <input
             type="date"
@@ -189,9 +246,19 @@ export function CategoryDetail({
             className="flex-1 flex items-center justify-center gap-1.5 bg-ember text-ink text-sm font-medium rounded-xl py-2 hover:bg-ember-deep hover:text-ink transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Plus size={15} />
-            Add spend
+            {matchingTx && num > 0 ? `Add to existing → ₹${fmt(matchingTx.amount + num)}` : 'Add spend'}
           </button>
         </div>
+
+        {matchingTx && num > 0 && (
+          <button
+            type="button"
+            onClick={addAsNew}
+            className="mt-2 text-xs text-ink-soft hover:text-ink underline"
+          >
+            Or add as a separate transaction instead
+          </button>
+        )}
       </form>
 
       <p className="text-xs uppercase tracking-wider text-ink-soft/70 mb-2">
