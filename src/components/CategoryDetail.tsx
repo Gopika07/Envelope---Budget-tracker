@@ -73,7 +73,7 @@ function TransactionRow({ t, onUpdate, onDelete }: TransactionRowProps) {
           className="w-11 h-11 flex items-center justify-center text-blush hover:bg-blush-soft rounded-md transition-colors shrink-0"
           aria-label="Save"
         >
-          <Check size={18} />
+          <Check size={14} />
         </button>
       </div>
     );
@@ -118,17 +118,17 @@ function TransactionRow({ t, onUpdate, onDelete }: TransactionRowProps) {
         <span className="font-mono text-sm text-ink mr-1">₹{fmt(t.amount)}</span>
         <button
           onClick={startEdit}
-          className="w-11 h-11 flex items-center justify-center text-ink-soft hover:text-ink rounded-md hover:bg-ember-soft transition-all"
+          className="w-11 h-11 flex items-center justify-center text-ink-soft/50 hover:text-ink rounded-md hover:bg-cream-dim transition-all"
           aria-label="Edit transaction"
         >
-          <Pencil size={16} />
+          <Pencil size={13} />
         </button>
         <button
           onClick={() => setConfirmDelete(true)}
-          className="w-11 h-11 flex items-center justify-center text-ink-soft hover:text-danger rounded-md hover:bg-danger-soft transition-all"
+          className="w-11 h-11 flex items-center justify-center text-ink-soft/50 hover:text-danger rounded-md hover:bg-danger-soft transition-all"
           aria-label="Delete transaction"
         >
-          <Trash2 size={16} />
+          <Trash2 size={13} />
         </button>
       </div>
     </div>
