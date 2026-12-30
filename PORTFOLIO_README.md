@@ -36,7 +36,7 @@ Opens at http://localhost:5173
 Either way, this needs no environment variables or backend setup, it's a
 fully static build.
 
-## Scope decisions worth knowing for an interview
+## Scope decisions
 - **No accounts/login in v1.** Chose this deliberately to ship in a weekend
   and get something real and live. Multi-user with auth (e.g. Supabase) is
   the natural v2 if this gets traction.
