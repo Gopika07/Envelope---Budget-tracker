@@ -21,9 +21,18 @@ interface TransactionRowProps {
 
 function TransactionRow({ t, onUpdate, onDelete }: TransactionRowProps) {
   const [editMode, setEditMode] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [noteDraft, setNoteDraft] = useState(t.note);
   const [amountDraft, setAmountDraft] = useState(String(t.amount));
   const [dateDraft, setDateDraft] = useState(t.date.slice(0, 10));
+
+  // Start from the payment as it is now, in case it changed since this row first appeared.
+  const startEdit = () => {
+    setNoteDraft(t.note);
+    setAmountDraft(String(t.amount));
+    setDateDraft(t.date.slice(0, 10));
+    setEditMode(true);
+  };
 
   const commit = () => {
     const trimmedNote = noteDraft.trim();
@@ -38,13 +47,13 @@ function TransactionRow({ t, onUpdate, onDelete }: TransactionRowProps) {
 
   if (editMode) {
     return (
-      <div className="flex items-center gap-2 py-2.5 px-3 rounded-lg bg-cream-dim">
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 py-2.5 px-3 rounded-lg bg-cream-dim">
         <input
           autoFocus
           value={noteDraft}
           onChange={(e) => setNoteDraft(e.target.value)}
           placeholder="Note"
-          className="flex-1 min-w-0 text-sm text-ink bg-paper border border-line rounded px-2 py-1 outline-none focus:border-ember"
+          className="w-full sm:w-auto sm:flex-1 min-w-0 text-sm text-ink bg-paper border border-line rounded px-2 py-1 outline-none focus:border-ember"
         />
         <input
           type="date"
@@ -57,42 +66,69 @@ function TransactionRow({ t, onUpdate, onDelete }: TransactionRowProps) {
           value={amountDraft}
           onChange={(e) => setAmountDraft(e.target.value.replace(/[^0-9.]/g, ''))}
           onKeyDown={(e) => e.key === 'Enter' && commit()}
-          className="w-16 font-mono text-sm text-ink bg-paper border border-line rounded px-1.5 py-1 outline-none focus:border-ember text-right shrink-0"
+          className="flex-1 min-w-0 sm:flex-none sm:w-16 font-mono text-sm text-ink bg-paper border border-line rounded px-1.5 py-1 outline-none focus:border-ember text-right"
         />
         <button
           onClick={commit}
-          className="text-blush hover:bg-blush-soft p-1.5 rounded-md transition-colors shrink-0"
+          className="w-11 h-11 flex items-center justify-center text-blush hover:bg-blush-soft rounded-md transition-colors shrink-0"
           aria-label="Save"
         >
-          <Check size={14} />
+          <Check size={18} />
         </button>
       </div>
     );
   }
 
+  if (confirmDelete) {
+    return (
+      <div className="py-2.5 px-3 rounded-lg bg-cream-dim">
+        <p className="text-sm text-ink mb-2 break-words">
+          Delete {t.note || 'Untitled'} (₹{fmt(t.amount)})? This can't be undone.
+        </p>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onDelete}
+            className="min-h-11 text-sm bg-danger-soft text-danger px-4 rounded-lg hover:bg-danger hover:text-cream transition-colors"
+          >
+            Yes, delete
+          </button>
+          <button
+            type="button"
+            autoFocus
+            onClick={() => setConfirmDelete(false)}
+            className="min-h-11 text-sm text-ink-soft hover:text-ink px-3"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="group flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-cream-dim transition-colors">
+    <div className="flex items-center justify-between py-1 pl-3 rounded-lg hover:bg-cream-dim transition-colors">
       <div className="min-w-0 flex-1">
         <p className="text-sm text-ink truncate">{t.note || 'Untitled'}</p>
         <p className="text-xs text-ink-soft font-mono">
           {new Date(t.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
         </p>
       </div>
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center shrink-0 ml-2">
         <span className="font-mono text-sm text-ink mr-1">₹{fmt(t.amount)}</span>
         <button
-          onClick={() => setEditMode(true)}
-          className="opacity-0 group-hover:opacity-100 text-ink-soft/50 hover:text-ember p-1 rounded-md hover:bg-ember-soft transition-all"
+          onClick={startEdit}
+          className="w-11 h-11 flex items-center justify-center text-ink-soft hover:text-ink rounded-md hover:bg-ember-soft transition-all"
           aria-label="Edit transaction"
         >
-          <Pencil size={13} />
+          <Pencil size={16} />
         </button>
         <button
-          onClick={onDelete}
-          className="opacity-0 group-hover:opacity-100 text-ink-soft/50 hover:text-danger p-1 rounded-md hover:bg-danger-soft transition-all"
+          onClick={() => setConfirmDelete(true)}
+          className="w-11 h-11 flex items-center justify-center text-ink-soft hover:text-danger rounded-md hover:bg-danger-soft transition-all"
           aria-label="Delete transaction"
         >
-          <Trash2 size={13} />
+          <Trash2 size={16} />
         </button>
       </div>
     </div>
