@@ -99,6 +99,7 @@ export default function App() {
               key={c.id}
               category={c}
               spent={budget.spentByCategory[c.id] ?? 0}
+              paymentCount={budget.state.transactions.filter((t) => t.categoryId === c.id).length}
               onOpen={() => setOpenCategoryId(c.id)}
               onUpdate={(patch) => budget.updateCategory(c.id, patch)}
               onDelete={() => budget.deleteCategory(c.id)}

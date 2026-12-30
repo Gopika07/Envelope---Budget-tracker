@@ -12,6 +12,7 @@ function fmt(n: number) {
 interface CategoryCardProps {
   category: Category;
   spent: number;
+  paymentCount: number; // payments in every month, because deleting the envelope deletes them all
   onOpen: () => void;
   onUpdate: (patch: Partial<Pick<Category, 'name' | 'allocated' | 'icon'>>) => void;
   onDelete: () => void;
@@ -22,9 +23,10 @@ interface CategoryCardProps {
   };
 }
 
-export function CategoryCard({ category, spent, onOpen, onUpdate, onDelete, dragProps }: CategoryCardProps) {
+export function CategoryCard({ category, spent, paymentCount, onOpen, onUpdate, onDelete, dragProps }: CategoryCardProps) {
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [editMode, setEditMode] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [nameDraft, setNameDraft] = useState(category.name);
   const [amountDraft, setAmountDraft] = useState(String(category.allocated));
 
@@ -97,6 +99,7 @@ export function CategoryCard({ category, spent, onOpen, onUpdate, onDelete, drag
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
+              setConfirmDelete(false);
               if (editMode) commitEdits();
               else setEditMode(true);
             }}
@@ -109,7 +112,11 @@ export function CategoryCard({ category, spent, onOpen, onUpdate, onDelete, drag
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
-              onDelete();
+              setNameDraft(category.name);
+              setAmountDraft(String(category.allocated));
+              setEditMode(false);
+              setShowIconPicker(false);
+              setConfirmDelete(true);
             }}
             className="text-ink-soft/50 hover:text-danger p-1 rounded-md hover:bg-danger-soft transition-all"
             aria-label="Delete envelope"
@@ -143,47 +150,75 @@ export function CategoryCard({ category, spent, onOpen, onUpdate, onDelete, drag
         )}
       </div>
 
-      <div onClick={!editMode ? onOpen : undefined} className={!editMode ? 'cursor-pointer' : ''}>
-        <div className="flex items-baseline justify-between mb-3">
-          <span className="font-display font-semibold text-3xl text-ink tracking-tight">
-            ₹{fmt(spent)}
-          </span>
-          {editMode ? (
-            <span
-              onClick={(e) => e.stopPropagation()}
-              className="flex items-center gap-1 font-mono text-xs text-ink-soft"
+      {confirmDelete ? (
+        <div>
+          <p className="text-sm text-ink mb-3 break-words">
+            Delete {category.name}
+            {paymentCount > 0 &&
+              ` and ${paymentCount === 1 ? 'its 1 payment' : `all ${paymentCount} of its payments, in every month`}`}
+            ? This can't be undone.
+          </p>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onDelete}
+              className="min-h-11 text-sm bg-danger-soft text-danger px-4 rounded-lg hover:bg-danger hover:text-cream transition-colors"
             >
-              of ₹
-              <input
-                inputMode="decimal"
-                value={amountDraft}
-                onChange={(e) => setAmountDraft(e.target.value.replace(/[^0-9.]/g, ''))}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitEdits();
-                  if (e.key === 'Escape') {
-                    setAmountDraft(String(category.allocated));
-                    setEditMode(false);
-                  }
-                }}
-                className="w-16 bg-cream-dim border border-ember-deep/50 rounded px-1 outline-none font-mono text-ink"
-              />
+              Yes, delete
+            </button>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setConfirmDelete(false)}
+              className="min-h-11 text-sm text-ink-soft hover:text-ink px-3"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div onClick={!editMode ? onOpen : undefined} className={!editMode ? 'cursor-pointer' : ''}>
+          <div className="flex items-baseline justify-between mb-3">
+            <span className="font-display font-semibold text-3xl text-ink tracking-tight">
+              ₹{fmt(spent)}
             </span>
-          ) : (
-            <span className="font-mono text-xs text-ink-soft">of ₹{fmt(category.allocated)}</span>
-          )}
-        </div>
+            {editMode ? (
+              <span
+                onClick={(e) => e.stopPropagation()}
+                className="flex items-center gap-1 font-mono text-xs text-ink-soft"
+              >
+                of ₹
+                <input
+                  inputMode="decimal"
+                  value={amountDraft}
+                  onChange={(e) => setAmountDraft(e.target.value.replace(/[^0-9.]/g, ''))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitEdits();
+                    if (e.key === 'Escape') {
+                      setAmountDraft(String(category.allocated));
+                      setEditMode(false);
+                    }
+                  }}
+                  className="w-16 bg-cream-dim border border-ember-deep/50 rounded px-1 outline-none font-mono text-ink"
+                />
+              </span>
+            ) : (
+              <span className="font-mono text-xs text-ink-soft">of ₹{fmt(category.allocated)}</span>
+            )}
+          </div>
 
-        <div className="h-1.5 w-full bg-cream-dim rounded-full overflow-hidden mb-3">
-          <div
-            className={`h-full rounded-full ${barColor} transition-all duration-500`}
-            style={{ width: `${Math.min(100, pct)}%` }}
-          />
-        </div>
+          <div className="h-1.5 w-full bg-cream-dim rounded-full overflow-hidden mb-3">
+            <div
+              className={`h-full rounded-full ${barColor} transition-all duration-500`}
+              style={{ width: `${Math.min(100, pct)}%` }}
+            />
+          </div>
 
-        <p className={`text-xs font-mono ${statusColor}`}>
-          {isOver ? `₹${fmt(remaining)} over` : `₹${fmt(remaining)} left`}
-        </p>
-      </div>
+          <p className={`text-xs font-mono ${statusColor}`}>
+            {isOver ? `₹${fmt(remaining)} over` : `₹${fmt(remaining)} left`}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
