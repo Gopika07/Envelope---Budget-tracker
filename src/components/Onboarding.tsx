@@ -12,7 +12,7 @@ export function Onboarding({ onSubmit }: OnboardingProps) {
   return (
     <div className="min-h-screen flex items-center justify-center px-6">
       <div className="w-full max-w-md rise">
-        <p className="font-mono text-xs tracking-[0.2em] uppercase text-ember-deep mb-3">Welcome</p>
+        <p className="font-mono text-xs tracking-[0.2em] uppercase text-ink-soft mb-3">Welcome</p>
         <h1 className="font-display font-semibold tracking-tight text-5xl leading-[1.1] text-ink mb-4">
           What comes in,<br />before it goes out.
         </h1>
@@ -35,7 +35,7 @@ export function Onboarding({ onSubmit }: OnboardingProps) {
               value={value}
               onChange={(e) => setValue(e.target.value.replace(/[^0-9.]/g, ''))}
               placeholder="0"
-              className="flex-1 bg-transparent outline-none font-mono text-xl text-ink placeholder:text-ink-soft/40"
+              className="flex-1 bg-transparent outline-none font-mono text-xl text-ink placeholder:text-ink-soft/80"
             />
           </div>
           <button

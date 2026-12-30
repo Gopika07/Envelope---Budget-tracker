@@ -19,7 +19,7 @@ export function SettingsModal({ onClose, onReset }: SettingsModalProps) {
         <button
           type="button"
           onClick={() => setConfirmReset(true)}
-          className="text-sm text-danger hover:underline"
+          className="text-sm text-danger-deep hover:underline"
         >
           Reset all data
         </button>
@@ -28,7 +28,7 @@ export function SettingsModal({ onClose, onReset }: SettingsModalProps) {
           <button
             type="button"
             onClick={onReset}
-            className="text-sm bg-danger-soft text-danger px-3 py-1.5 rounded-lg hover:bg-danger hover:text-cream transition-colors"
+            className="text-sm bg-danger-soft text-danger-deep px-3 py-1.5 rounded-lg hover:bg-danger hover:text-cream transition-colors"
           >
             Yes, reset everything
           </button>

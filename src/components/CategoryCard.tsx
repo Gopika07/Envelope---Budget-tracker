@@ -33,10 +33,9 @@ export function CategoryCard({ category, spent, paymentCount, onOpen, onUpdate, 
   const Icon = getIcon(category.icon);
   const remaining = category.allocated - spent;
   const pct = category.allocated > 0 ? Math.min(150, (spent / category.allocated) * 100) : 0;
-  const isOver = remaining < 0;
+  const isOver = Math.round(remaining) < 0; // rounded like the amount shown, so it never reads "₹0 over"
   const isClose = !isOver && category.allocated > 0 && spent / category.allocated >= 0.75;
   const barColor = isOver ? 'bg-danger' : isClose ? 'bg-ember-deep' : 'bg-blush';
-  const statusColor = isOver ? 'text-danger' : 'text-ink-soft';
 
   const commitEdits = () => {
     const trimmedName = nameDraft.trim();
@@ -56,7 +55,7 @@ export function CategoryCard({ category, spent, paymentCount, onOpen, onUpdate, 
   return (
     <div
       data-category-id={category.id}
-      className={`group relative glass rounded-2xl p-5 transition-all hover:shadow-[0_8px_24px_-8px_rgba(25,40,83,0.15)] ${
+      className={`group relative sheet rounded-2xl p-5 transition-all hover:shadow-[0_8px_24px_-8px_rgba(25,40,83,0.15)] ${
         dragProps.isDragging ? 'opacity-40' : ''
       } ${dragProps.isDragOver ? 'ring-2 ring-ember ring-offset-2 ring-offset-cream' : ''}`}
     >
@@ -103,7 +102,7 @@ export function CategoryCard({ category, spent, paymentCount, onOpen, onUpdate, 
               if (editMode) commitEdits();
               else setEditMode(true);
             }}
-            className="text-ink-soft/50 hover:text-ink p-1 rounded-md hover:bg-cream-dim transition-all"
+            className="text-ink-soft hover:text-ink p-1 rounded-md hover:bg-cream-dim transition-all"
             aria-label={editMode ? 'Save changes' : 'Edit envelope'}
           >
             {editMode ? <Check size={14} /> : <Pencil size={13} />}
@@ -118,7 +117,7 @@ export function CategoryCard({ category, spent, paymentCount, onOpen, onUpdate, 
               setShowIconPicker(false);
               setConfirmDelete(true);
             }}
-            className="text-ink-soft/50 hover:text-danger p-1 rounded-md hover:bg-danger-soft transition-all"
+            className="text-ink-soft hover:text-danger p-1 rounded-md hover:bg-danger-soft transition-all"
             aria-label="Delete envelope"
           >
             <Trash2 size={13} />
@@ -126,7 +125,7 @@ export function CategoryCard({ category, spent, paymentCount, onOpen, onUpdate, 
           <span
             onPointerDown={dragProps.onGripPointerDown}
             style={{ touchAction: 'none' }}
-            className="cursor-grab active:cursor-grabbing text-ink-soft/40 hover:text-ink-soft p-1"
+            className="cursor-grab active:cursor-grabbing text-ink-soft/70 hover:text-ink-soft p-1"
             aria-label="Drag to reorder"
           >
             <GripVertical size={15} />
@@ -162,7 +161,7 @@ export function CategoryCard({ category, spent, paymentCount, onOpen, onUpdate, 
             <button
               type="button"
               onClick={onDelete}
-              className="min-h-11 text-sm bg-danger-soft text-danger px-4 rounded-lg hover:bg-danger hover:text-cream transition-colors"
+              className="min-h-11 text-sm bg-danger-soft text-danger-deep px-4 rounded-lg hover:bg-danger hover:text-cream transition-colors"
             >
               Yes, delete
             </button>
@@ -178,9 +177,13 @@ export function CategoryCard({ category, spent, paymentCount, onOpen, onUpdate, 
         </div>
       ) : (
         <div onClick={!editMode ? onOpen : undefined} className={!editMode ? 'cursor-pointer' : ''}>
-          <div className="flex items-baseline justify-between mb-3">
-            <span className="font-display font-semibold text-3xl text-ink tracking-tight">
-              ₹{fmt(spent)}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
+            <span
+              className={`font-display font-semibold text-3xl tracking-tight whitespace-nowrap ${
+                isOver ? 'text-danger-deep' : 'text-ink'
+              }`}
+            >
+              ₹{fmt(remaining)} <span className="text-xl">{isOver ? 'over' : 'left'}</span>
             </span>
             {editMode ? (
               <span
@@ -203,7 +206,7 @@ export function CategoryCard({ category, spent, paymentCount, onOpen, onUpdate, 
                 />
               </span>
             ) : (
-              <span className="font-mono text-xs text-ink-soft">of ₹{fmt(category.allocated)}</span>
+              <span className="font-mono text-xs text-ink-soft whitespace-nowrap">of ₹{fmt(category.allocated)}</span>
             )}
           </div>
 
@@ -214,9 +217,7 @@ export function CategoryCard({ category, spent, paymentCount, onOpen, onUpdate, 
             />
           </div>
 
-          <p className={`text-xs font-mono ${statusColor}`}>
-            {isOver ? `₹${fmt(remaining)} over` : `₹${fmt(remaining)} left`}
-          </p>
+          <p className="text-xs font-mono text-ink-soft">₹{fmt(spent)} spent</p>
         </div>
       )}
     </div>
