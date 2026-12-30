@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useBudget } from './hooks/useBudget';
 import { Onboarding } from './components/Onboarding';
+import { SampleBar } from './components/SampleBar';
 import { Header } from './components/Header';
 import { BudgetHero } from './components/BudgetHero';
 import { CategoryBreakdown } from './components/CategoryBreakdown';
@@ -56,15 +57,23 @@ export default function App() {
     window.addEventListener('pointerup', handleUp);
   };
 
-  if (budget.state.income === 0 && budget.state.categories.length === 0) {
-    return <Onboarding onSubmit={budget.setIncome} />;
+  if (!budget.isSample && budget.state.income === 0 && budget.state.categories.length === 0) {
+    return <Onboarding onSubmit={budget.setIncome} onTrySample={budget.startSample} />;
   }
+
+  const leaveSample = () => {
+    setShowSettings(false);
+    setOpenCategoryId(null);
+    budget.endSample();
+  };
 
   const openCategory = budget.state.categories.find((c) => c.id === openCategoryId) ?? null;
 
   return (
     <div className="min-h-screen px-6 py-10 sm:px-10 lg:px-16">
       <div className="max-w-5xl mx-auto">
+        {budget.isSample && <SampleBar onStartOwn={leaveSample} />}
+
         <Header
           selectedMonth={budget.selectedMonth}
           availableMonths={budget.availableMonths}
@@ -159,6 +168,10 @@ export default function App() {
         <SettingsModal
           onClose={() => setShowSettings(false)}
           onReset={() => {
+            if (budget.isSample) {
+              leaveSample();
+              return;
+            }
             clearState();
             window.location.reload();
           }}

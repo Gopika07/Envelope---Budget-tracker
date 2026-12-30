@@ -3,24 +3,42 @@ import type { BudgetState, Category, Transaction } from '../types';
 import { loadState, saveState } from '../lib/storage';
 import { monthKey } from '../types';
 import { colorForIndex } from '../lib/colors';
+import { sampleState } from '../lib/sample';
 
 function uid() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 }
 
+function loadBudget(): BudgetState {
+  const loaded = loadState();
+  return {
+    ...loaded,
+    categories: loaded.categories.map((c, i) => ({ ...c, color: c.color ?? colorForIndex(i) })),
+  };
+}
+
 export function useBudget() {
-  const [state, setState] = useState<BudgetState>(() => {
-    const loaded = loadState();
-    return {
-      ...loaded,
-      categories: loaded.categories.map((c, i) => ({ ...c, color: c.color ?? colorForIndex(i) })),
-    };
-  });
+  const [state, setState] = useState<BudgetState>(loadBudget);
+  const [isSample, setIsSample] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState<string>(() => monthKey(new Date()));
 
   useEffect(() => {
+    if (isSample) return; // sample payments never reach the saved budget
     saveState(state);
-  }, [state]);
+  }, [state, isSample]);
+
+  const startSample = () => {
+    setIsSample(true);
+    setState(sampleState());
+    setSelectedMonth(monthKey(new Date()));
+  };
+
+  // goes back to whatever is saved, which is an empty budget for a new visitor
+  const endSample = () => {
+    setIsSample(false);
+    setState(loadBudget());
+    setSelectedMonth(monthKey(new Date()));
+  };
 
   const setIncome = (income: number) => {
     setState((s) => ({ ...s, income: Math.max(0, income) }));
@@ -125,6 +143,9 @@ export function useBudget() {
 
   return {
     state,
+    isSample,
+    startSample,
+    endSample,
     selectedMonth,
     setSelectedMonth,
     availableMonths,

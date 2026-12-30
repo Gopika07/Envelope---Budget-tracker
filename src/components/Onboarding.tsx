@@ -3,9 +3,10 @@ import { ArrowRight } from 'lucide-react';
 
 interface OnboardingProps {
   onSubmit: (income: number) => void;
+  onTrySample: () => void;
 }
 
-export function Onboarding({ onSubmit }: OnboardingProps) {
+export function Onboarding({ onSubmit, onTrySample }: OnboardingProps) {
   const [value, setValue] = useState('');
   const num = parseFloat(value) || 0;
 
@@ -27,7 +28,7 @@ export function Onboarding({ onSubmit }: OnboardingProps) {
           }}
         >
           <label className="block text-sm text-ink-soft mb-2">Monthly income</label>
-          <div className="flex items-center gap-2 bg-paper border border-line rounded-xl px-4 py-3.5 mb-6 focus-within:border-ember transition-colors">
+          <div className="flex items-center gap-2 bg-paper border border-line rounded-xl px-4 py-3.5 mb-2 focus-within:border-ember transition-colors">
             <span className="font-mono text-xl text-ink-soft">₹</span>
             <input
               autoFocus
@@ -38,6 +39,7 @@ export function Onboarding({ onSubmit }: OnboardingProps) {
               className="flex-1 bg-transparent outline-none font-mono text-xl text-ink placeholder:text-ink-soft/80"
             />
           </div>
+          <p className="text-sm text-ink-soft mb-6">What you type stays in this browser.</p>
           <button
             type="submit"
             disabled={num <= 0}
@@ -45,6 +47,13 @@ export function Onboarding({ onSubmit }: OnboardingProps) {
           >
             Start budgeting
             <ArrowRight size={18} strokeWidth={2} />
+          </button>
+          <button
+            type="button"
+            onClick={onTrySample}
+            className="w-full mt-3 bg-paper border border-line text-ink font-medium rounded-xl py-3.5 hover:border-ink transition-colors"
+          >
+            Try with sample payments
           </button>
         </form>
       </div>
