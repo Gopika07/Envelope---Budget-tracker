@@ -12,7 +12,7 @@ export function IconPicker({ value, onChange, accentColor }: IconPickerProps) {
     <div className="max-h-56 overflow-y-auto -mr-2 pr-2 space-y-3">
       {ICON_GROUPS.map((g) => (
         <div key={g.label}>
-          <p className="text-[11px] uppercase tracking-wider text-ink-soft/70 mb-1.5">{g.label}</p>
+          <p className="text-xs uppercase tracking-wider text-ink-soft mb-1.5">{g.label}</p>
           <div className="flex flex-wrap gap-2">
             {g.icons.map((key) => {
               const Icon = getIcon(key);

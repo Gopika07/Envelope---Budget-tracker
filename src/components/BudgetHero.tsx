@@ -50,7 +50,7 @@ export function BudgetHero({ income, spent, allocated, unassigned, onEditIncome 
       </svg>
 
       <div className="relative px-7 py-8 sm:px-9 sm:py-9">
-        <p className="font-mono text-[11px] tracking-[0.2em] uppercase text-cream/70 mb-3">
+        <p className="font-mono text-xs tracking-[0.2em] uppercase text-cream/85 mb-3">
           Left in your envelopes
         </p>
         <p
@@ -67,15 +67,15 @@ export function BudgetHero({ income, spent, allocated, unassigned, onEditIncome 
             onClick={onEditIncome}
             className="flex items-center gap-2 bg-cream/15 hover:bg-cream/25 backdrop-blur-sm rounded-full px-4 py-2 transition-colors text-left"
           >
-            <span className="text-[11px] uppercase tracking-wide text-cream/70">Income</span>
+            <span className="text-xs uppercase tracking-wide text-cream/85">Income</span>
             <span className="font-mono text-sm text-cream">₹{fmt(income)}</span>
           </button>
           <div className="flex items-center gap-2 bg-cream/15 backdrop-blur-sm rounded-full px-4 py-2">
-            <span className="text-[11px] uppercase tracking-wide text-cream/70">Spent</span>
+            <span className="text-xs uppercase tracking-wide text-cream/85">Spent</span>
             <span className="font-mono text-sm text-cream">₹{fmt(spent)}</span>
           </div>
           <div className="flex items-center gap-2 bg-cream/15 backdrop-blur-sm rounded-full px-4 py-2">
-            <span className="text-[11px] uppercase tracking-wide text-cream/70">Unassigned</span>
+            <span className="text-xs uppercase tracking-wide text-cream/85">Unassigned</span>
             <span className={`font-mono text-sm ${unassigned < 0 ? 'text-[#FFD9CE]' : 'text-cream'}`}>
               ₹{fmt(unassigned)}
             </span>

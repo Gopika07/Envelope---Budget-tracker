@@ -11,8 +11,9 @@
   --color-cream-dim: #DCEBF7;
   --color-paper: #FFFFFF;
   --color-ink: #192853;
-  --color-ink-soft: #5B6690;
-  --color-line: #CBDDF0;
+  --color-ink-soft: #49547D;
+  --color-line: #CBD6E4;
+  --color-page: #F3F6FA; /* the plain background behind every screen */
 
   --color-ember: #FFE14E;
   --color-ember-soft: #FFF6C9;
@@ -26,40 +27,28 @@
 
   --color-danger: #D0483F;
   --color-danger-soft: #FBE1DE;
+  --color-danger-deep: #B83A32; /* danger, dark enough for text */
+
+  /* Small text is 13px, not 12px */
+  --text-xs: 0.8125rem;
 }
 
 html {
-  background: var(--color-cream);
+  background: var(--color-page);
 }
 
 body {
   font-family: var(--font-sans);
   color: var(--color-ink);
-  background: var(--color-cream);
-  background-image:
-    radial-gradient(ellipse 900px 600px at 10% -5%, rgba(25,40,83,0.18), transparent),
-    radial-gradient(ellipse 800px 600px at 100% 15%, rgba(255,225,78,0.20), transparent),
-    radial-gradient(ellipse 700px 500px at 15% 100%, rgba(91,127,191,0.18), transparent),
-    radial-gradient(ellipse 600px 500px at 90% 95%, rgba(61,139,125,0.14), transparent);
-  background-attachment: fixed;
+  background: var(--color-page);
   min-height: 100vh;
 }
 
-.glass {
-  background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(25, 40, 83, 0.14);
+.sheet {
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 2px 5px rgba(25, 40, 83, 0.06);
   position: relative;
-}
-
-.glass::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(160deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 40%);
-  pointer-events: none;
 }
 
 ::selection {

@@ -25,7 +25,7 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
 
   if (total === 0) {
     return (
-      <div className="glass rounded-2xl p-6 mb-6 flex items-center gap-5">
+      <div className="sheet rounded-2xl p-6 mb-6 flex items-center gap-5">
         <div className="w-24 h-24 rounded-full border-[10px] border-cream-dim shrink-0" />
         <div>
           <h3 className="font-display font-semibold text-xl text-ink mb-1">How your budget is split</h3>
@@ -67,7 +67,7 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
   const dirOf = (deg: number) => ({ x: Math.cos(toRad(deg)), y: Math.sin(toRad(deg)) });
 
   return (
-    <div className="glass rounded-2xl p-6 mb-6">
+    <div className="sheet rounded-2xl p-6 mb-6">
       <h3 className="font-display font-semibold text-xl text-ink mb-4">How your budget is split</h3>
       <div className="flex flex-col sm:flex-row items-center gap-8">
         <svg viewBox="0 0 200 200" className="w-52 h-52 shrink-0 overflow-visible">
@@ -101,7 +101,7 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
                     x={labelW / 2}
                     y={15}
                     textAnchor="middle"
-                    style={{ fontSize: 11, fontFamily: 'DM Mono, monospace', fontWeight: 500 }}
+                    style={{ fontSize: 12, fontFamily: 'DM Mono, monospace', fontWeight: 500 }}
                     fill={s.isTop ? '#EFF8FF' : '#192853'}
                   >
                     {labelText}

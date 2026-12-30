@@ -89,7 +89,7 @@ function TransactionRow({ t, onUpdate, onDelete }: TransactionRowProps) {
           <button
             type="button"
             onClick={onDelete}
-            className="min-h-11 text-sm bg-danger-soft text-danger px-4 rounded-lg hover:bg-danger hover:text-cream transition-colors"
+            className="min-h-11 text-sm bg-danger-soft text-danger-deep px-4 rounded-lg hover:bg-danger hover:text-cream transition-colors"
           >
             Yes, delete
           </button>
@@ -118,14 +118,14 @@ function TransactionRow({ t, onUpdate, onDelete }: TransactionRowProps) {
         <span className="font-mono text-sm text-ink mr-1">₹{fmt(t.amount)}</span>
         <button
           onClick={startEdit}
-          className="w-11 h-11 flex items-center justify-center text-ink-soft/50 hover:text-ink rounded-md hover:bg-cream-dim transition-all"
+          className="w-11 h-11 flex items-center justify-center text-ink-soft hover:text-ink rounded-md hover:bg-cream-dim transition-all"
           aria-label="Edit transaction"
         >
           <Pencil size={13} />
         </button>
         <button
           onClick={() => setConfirmDelete(true)}
-          className="w-11 h-11 flex items-center justify-center text-ink-soft/50 hover:text-danger rounded-md hover:bg-danger-soft transition-all"
+          className="w-11 h-11 flex items-center justify-center text-ink-soft hover:text-danger rounded-md hover:bg-danger-soft transition-all"
           aria-label="Delete transaction"
         >
           <Trash2 size={13} />
@@ -212,7 +212,7 @@ export function CategoryDetail({
         </div>
         <div className="text-right">
           <p className="text-xs text-ink-soft mb-1">{remaining < 0 ? 'Over by' : 'Remaining'}</p>
-          <p className={`font-mono text-xl ${remaining < 0 ? 'text-danger' : 'text-blush'}`}>
+          <p className={`font-mono text-xl ${remaining < 0 ? 'text-danger-deep' : 'text-ink'}`}>
             ₹{fmt(remaining)}
           </p>
         </div>
@@ -227,7 +227,7 @@ export function CategoryDetail({
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ''))}
               placeholder="0"
-              className="w-full bg-transparent outline-none font-mono text-sm text-ink placeholder:text-ink-soft/40"
+              className="w-full bg-transparent outline-none font-mono text-sm text-ink placeholder:text-ink-soft/80"
             />
           </div>
           <div className="flex-1 relative">
@@ -240,7 +240,7 @@ export function CategoryDetail({
               onFocus={() => setShowSuggestions(true)}
               onBlur={() => setTimeout(() => setShowSuggestions(false), 120)}
               placeholder="What was it for?"
-              className="w-full bg-cream border border-line rounded-xl px-3 py-2.5 outline-none focus:border-ember transition-colors text-sm text-ink placeholder:text-ink-soft/40"
+              className="w-full bg-cream border border-line rounded-xl px-3 py-2.5 outline-none focus:border-ember transition-colors text-sm text-ink placeholder:text-ink-soft/80"
             />
             {showSuggestions && suggestions.length > 0 && (
               <div className="absolute left-0 right-0 top-full mt-1 z-20 bg-paper border border-line rounded-xl shadow-lg overflow-hidden fade-scale">
@@ -297,7 +297,7 @@ export function CategoryDetail({
         )}
       </form>
 
-      <p className="text-xs uppercase tracking-wider text-ink-soft/70 mb-2">
+      <p className="text-xs uppercase tracking-wider text-ink-soft mb-2">
         {transactions.length === 0 ? 'No transactions yet' : `${transactions.length} transaction${transactions.length > 1 ? 's' : ''}`}
       </p>
       <div className="max-h-64 overflow-y-auto -mr-2 pr-2 space-y-1">

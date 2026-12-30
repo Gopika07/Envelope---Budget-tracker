@@ -39,7 +39,7 @@ export function CategoryModal({ onClose, onSave, existing, unassigned }: Categor
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Groceries"
-          className="w-full bg-cream border border-line rounded-xl px-4 py-3 mb-5 outline-none focus:border-ember transition-colors text-ink placeholder:text-ink-soft/40"
+          className="w-full bg-cream border border-line rounded-xl px-4 py-3 mb-5 outline-none focus:border-ember transition-colors text-ink placeholder:text-ink-soft/80"
         />
 
         <label className="block text-sm text-ink-soft mb-2">Monthly allocation</label>
@@ -50,7 +50,7 @@ export function CategoryModal({ onClose, onSave, existing, unassigned }: Categor
             value={amount}
             onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ''))}
             placeholder="0"
-            className="flex-1 bg-transparent outline-none font-mono text-ink placeholder:text-ink-soft/40"
+            className="flex-1 bg-transparent outline-none font-mono text-ink placeholder:text-ink-soft/80"
           />
         </div>
         <p className="text-xs text-ink-soft mb-6">
